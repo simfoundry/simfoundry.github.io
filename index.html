@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sim Foundry — Research</title>
+<meta name="description" content="Sim Foundry research: scalable real-to-sim pipelines for robot learning." />
+<meta property="og:title" content="Sim Foundry — Research" />
+<meta property="og:description" content="Scalable real-to-sim pipelines for robot learning." />
+<meta property="og:type" content="website" />
+
+<link rel="icon" href="static/images/favicon.png" type="image/png" />
+
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet" />
+
+<link rel="stylesheet" href="static/css/index.css?v=40" />
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+    "@mkkellogg/gaussian-splats-3d": "https://cdn.jsdelivr.net/npm/@mkkellogg/gaussian-splats-3d@0.4.7/build/gaussian-splats-3d.module.js"
+  }
+}
+</script>
+</head>
+<body>
+
+<!-- ========================= HERO ========================= -->
+<section class="hero">
+  <div class="hero-inner">
+    <h1 class="publication-title">
+      SIMFOUNDRY: Modular and Automated Scene Generation<br>
+      for Policy Learning and Evaluation
+    </h1>
+
+    <div class="publication-authors">
+      <span class="author-block">Anonymous Authors</span>
+    </div>
+
+    <div class="affiliation">
+      Under double-blind review
+    </div>
+
+    <div class="publication-venue">CoRL 2026</div>
+
+    <div class="button-row">
+      <a class="btn" href="#" target="_blank" rel="noopener">
+        <span class="btn-icon">PDF</span>
+      </a>
+      <a class="btn" href="#" target="_blank" rel="noopener">
+        <span class="btn-icon">arXiv</span>
+      </a>
+      <a class="btn" href="#" target="_blank" rel="noopener">
+        <span class="btn-icon">Video</span>
+      </a>
+      <a class="btn" href="#" target="_blank" rel="noopener">
+        <span class="btn-icon">Code</span>
+      </a>
+      <a class="btn" href="#bibtex">
+        <span class="btn-icon">BibTeX</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= TEASER ========================= -->
+<section class="section teaser">
+  <div class="container">
+    <figure class="teaser-figure">
+      <img src="static/images/simfoundry_pull_fig.png" alt="SimFoundry: real-to-sim-to-real cycle with object, scene, and task cousins" />
+    </figure>
+    <p class="figure-caption figure-tldr">
+      <span class="tldr-label">TL;DR</span>
+      SimFoundry takes a single video of a real world scene and automatically turns it into an interactive simulation environment for scalable policy training and evaluation.
+    </p>
+  </div>
+</section>
+
+<!-- ========================= ABSTRACT ========================= -->
+<!--
+<section class="section" id="abstract">
+  <div class="container narrow">
+    <h2 class="section-title">Abstract</h2>
+    <div class="content">
+      <p>
+        Training and evaluating robot policies in the real world is costly and
+        difficult to scale. We introduce SimFoundry, a modular and automated
+        system for zero-shot real-to-sim scene construction from a single image
+        or video. SimFoundry generates sim-ready digital twins and supports
+        object, scene, and task editing, enabling the automated generation of
+        diverse digital cousins. Policies trained on SimFoundry data transfer
+        zero-shot to challenging real tasks involving multi-step manipulation,
+        articulated object interaction, and bimanual interaction, and its digital
+        cousins facilitate generalization to new real-world conditions. Across 7
+        manipulation tasks and 5 policies, SimFoundry simulation evaluations
+        strongly predict real-world performance, with mean Pearson correlation
+        0.928 and mean maximum ranking violation 0.018. When evaluating
+        sim-trained policies zero-shot in the real world, policies trained with
+        object, scene, and task cousins during sim-to-real training show average
+        task success rate improvements of 17%, 21%, and 50%, respectively.
+      </p>
+    </div>
+  </div>
+</section>
+-->
+
+<!-- ========================= QUALITATIVE RESULTS ========================= -->
+<section class="section" id="results">
+  <div class="container">
+    <h2 class="section-title">Digital Twin and Cousin Generation</h2>
+    <p class="section-lead">
+      Selected results across diverse scenes and tasks.
+    </p>
+
+    <div class="qualitative-results" data-qualitative-results>
+      <div class="qualitative-tabs" role="tablist" aria-label="Qualitative result groups">
+        <button class="qualitative-tab is-active" type="button" role="tab" aria-selected="true" data-result-target="bathroom-1">Bathroom</button>
+        <button class="qualitative-tab" type="button" role="tab" aria-selected="false" data-result-target="coffee-2">Coffee</button>
+        <button class="qualitative-tab" type="button" role="tab" aria-selected="false" data-result-target="dining-1">Dining</button>
+        <button class="qualitative-tab" type="button" role="tab" aria-selected="false" data-result-target="fruits-2">Fruits</button>
+        <button class="qualitative-tab" type="button" role="tab" aria-selected="false" data-result-target="home-coffee-4">Home Coffee</button>
+        <button class="qualitative-tab" type="button" role="tab" aria-selected="false" data-result-target="kitchen-2">Kitchen</button>
+        <button class="qualitative-tab" type="button" role="tab" aria-selected="false" data-result-target="living-3">Living</button>
+        <button class="qualitative-tab" type="button" role="tab" aria-selected="false" data-result-target="outdoor-1">Outdoor</button>
+        <button class="qualitative-tab" type="button" role="tab" aria-selected="false" data-result-target="toys-1">Toys</button>
+      </div>
+
+      <div class="qualitative-group is-active" data-result-group="bathroom-1">
+        <div class="qualitative-pair">
+          <figure class="qualitative-panel">
+            <div class="qualitative-media">
+              <video muted loop controls playsinline preload="none" data-video-static data-playback-rate="2">
+                <source data-src="qual_videos/bathroom_1/input.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption>Input video (2x)</figcaption>
+          </figure>
+
+
+          <figure class="qualitative-panel">
+            <div class="qualitative-media">
+              <video muted loop controls playsinline preload="none">
+                <source data-src="qual_videos/bathroom_1/bathroom_1_demo_+-20.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption>Reconstructed twins</figcaption>
+          </figure>
+
+          <figure class="qualitative-panel">
+            <div class="qualitative-media">
+              <video muted loop controls playsinline preload="none">
+                <source data-src="qual_videos/bathroom_1/bathroom_1_demo_cousins_+-20.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption>Reconstructed cousins</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="qualitative-group" data-result-group="coffee-2" hidden>
+        <div class="qualitative-pair">
+          <figure class="qualitative-panel">
+            <div class="qualitative-media">
+              <video muted loop controls playsinline preload="none" data-video-static data-playback-rate="2">
+                <source data-src="qual_videos/coffee_2/input.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption>Input video (2x)</figcaption>
+          </figure>
+
+
+          <figure class="qualitative-panel">
+            <div class="qualitative-media">
+              <video muted loop controls playsinline preload="none">
+                <source data-src="qual_videos/coffee_2/coffee_2_demo_+-30.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption>Reconstructed twins</figcaption>
+          </figure>
+
+          <figure class="qualitative-panel">
+            <div class="qualitative-media">
+              <video muted loop controls playsinline preload="none">
+                <source data-src="qual_videos/coffee_2/coffee_2_demo_cousins_+-30.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption>Reconstructed cousins</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="qualitative-group" data-result-group="dining-1" hidden>
+        <div class="qualitative-pair">
+          <figure class="qualitative-panel">
+            <div class="qualitative-media">
+              <video muted loop controls playsinline preload="none" data-video-static data-playback-rate="2">
+                <source data-src="qual_videos/dining_1/input.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption>Input video (2x)</figcaption>
+          </figure>
+
+
+          <figure class="qualitative-panel">
+            <div class="qualitative-media">
+              <video muted loop controls playsinline preload="none">
+                <source data-src="qual_videos/dining_1/dining_1_demo_+-20.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption>Reconstructed twins</figcaption>
+          </figure>
+
+          <figure class="qualitative-panel">
+            <div class="qualitative-media">
+              <video muted loop controls playsinline preload="none">
+                <source data-src="qual_videos/dining_1/dining_1_demo_cousins_+-20.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption>Reconstructed cousins</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="qualitative-group" data-result-group="fruits-2" hidden>
+        <div class="qualitative-pair">
+          <figure class="qualitative-panel">
+            <div class="qualitative-media">
+              <video muted loop controls playsinline preload="none" data-video-static data-playback-rate="2">
+                <source data-src="qual_videos/fruits_2/input.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption>Input video (2x)</figcaption>
+          </figure>
+
+
+          <figure class="qualitative-panel">
+            <div class="qualitative-media">
+              <video muted loop controls playsinline preload="none">
+                <source data-src="qual_videos/fruits_2/fruits_2_demo_+-20.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption>Reconstructed twins</figcaption>
+          </figure>
+
+          <figure class="qualitative-panel">
+            <div class="qualitative-media">
+              <video muted loop controls playsinline preload="none">
+                <source data-src="qual_videos/fruits_2/fruits_2_demo_cousins_+-20.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption>Reconstructed cousins</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="qualitative-group" data-result-group="home-coffee-4" hidden>
+        <div class="qualitative-pair">
+          <figure class="qualitative-panel">
+            <div class="qualitative-media">
+              <video muted loop controls playsinline preload="none" data-video-static data-playback-rate="2">
+                <source data-src="qual_videos/home_coffee_4/input.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption>Input video (2x)</figcaption>
+          </figure>
+
+
+          <figure class="qualitative-panel">
+            <div class="qualitative-media">
+              <video muted loop controls playsinline preload="none">
+                <source data-src="qual_videos/home_coffee_4/home_coffee_4_+-20.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption>Reconstructed twins</figcaption>
+          </figure>
+
+          <figure class="qualitative-panel">
+            <div class="qualitative-media">
+              <video muted loop controls playsinline preload="none">
+                <source data-src="qual_videos/home_coffee_4/home_coffee_4_cousins_+-20.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption>Reconstructed cousins</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="qualitative-group" data-result-group="kitchen-2" hidden>
+        <div class="qualitative-pair">
+          <figure class="qualitative-panel">
+            <div class="qualitative-media">
+              <video muted loop controls playsinline preload="none" data-video-static data-playback-rate="2">
+                <source data-src="qual_videos/kitchen_2/input.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption>Input video (2x)</figcaption>
+          </figure>
+
+
+          <figure class="qualitative-panel">
+            <div class="qualitative-media">
+              <video muted loop controls playsinline preload="none">
+                <source data-src="qual_videos/kitchen_2/kitchen_2_demo_+-20.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption>Reconstructed twins</figcaption>
+          </figure>
+
+          <figure class="qualitative-panel">
+            <div class="qualitative-media">
+              <video muted loop controls playsinline preload="none">
+                <source data-src="qual_videos/kitchen_2/kitchen_2_demo_cousins_+-20.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption>Reconstructed cousins</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="qualitative-group" data-result-group="living-3" hidden>
+        <div class="qualitative-pair">
+          <figure class="qualitative-panel">
+            <div class="qualitative-media">
+              <video muted loop controls playsinline preload="none" data-video-static data-playback-rate="2">
+                <source data-src="qual_videos/living_3/input.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption>Input video (2x)</figcaption>
+          </figure>
+
+
+          <figure class="qualitative-panel">
+            <div class="qualitative-media">
+              <video muted loop controls playsinline preload="none">
+                <source data-src="qual_videos/living_3/living_3_demo_+-10.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption>Reconstructed twins</figcaption>
+          </figure>
+
+          <figure class="qualitative-panel">
+            <div class="qualitative-media">
+              <video muted loop controls playsinline preload="none">
+                <source data-src="qual_videos/living_3/living_3_demo_cousins_+-10.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption>Reconstructed cousins</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="qualitative-group" data-result-group="outdoor-1" hidden>
+        <div class="qualitative-pair">
+          <figure class="qualitative-panel">
+            <div class="qualitative-media">
+              <video muted loop controls playsinline preload="none" data-video-static data-playback-rate="2">
+                <source data-src="qual_videos/outdoor_1/input.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption>Input video (2x)</figcaption>
+          </figure>
+
+
+          <figure class="qualitative-panel">
+            <div class="qualitative-media">
+              <video muted loop controls playsinline preload="none">
+                <source data-src="qual_videos/outdoor_1/outdoor_1_demo_+-20.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption>Reconstructed twins</figcaption>
+          </figure>
+
+          <figure class="qualitative-panel">
+            <div class="qualitative-media">
+              <video muted loop controls playsinline preload="none">
+                <source data-src="qual_videos/outdoor_1/outdoor_1_demo_cousins_+-20.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption>Reconstructed cousins</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="qualitative-group" data-result-group="toys-1" hidden>
+        <div class="qualitative-pair">
+          <figure class="qualitative-panel">
+            <div class="qualitative-media">
+              <video muted loop controls playsinline preload="none" data-video-static data-playback-rate="2">
+                <source data-src="qual_videos/toys_1/input.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption>Input video (2x)</figcaption>
+          </figure>
+
+
+          <figure class="qualitative-panel">
+            <div class="qualitative-media">
+              <video muted loop controls playsinline preload="none">
+                <source data-src="qual_videos/toys_1/toys_1_demo_+-20.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption>Reconstructed twins</figcaption>
+          </figure>
+
+          <figure class="qualitative-panel">
+            <div class="qualitative-media">
+              <video muted loop controls playsinline preload="none">
+                <source data-src="qual_videos/toys_1/toys_1_demo_cousins_+-20.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption>Reconstructed cousins</figcaption>
+          </figure>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ========================= INTERACTIVE 3D SCENES ========================= -->
+<section class="section" id="scene-viewer">
+  <div class="container">
+    <h2 class="section-title">SimFoundry Reconstructed Scenes</h2>
+    <p class="section-lead">
+      Explore the reconstructed 3D scenes interactively. Drag to rotate, scroll to zoom.
+    </p>
+
+    <div class="qualitative-tabs" id="scene-tabs" role="tablist" aria-label="Scene">
+      <button class="qualitative-tab is-active" type="button" role="tab" aria-selected="true"  data-scene-target="desk_1">Desk</button>
+      <button class="qualitative-tab"           type="button" role="tab" aria-selected="false" data-scene-target="kitchen_2_demo">Kitchen</button>
+      <button class="qualitative-tab"           type="button" role="tab" aria-selected="false" data-scene-target="dining_1_demo">Dining</button>
+      <button class="qualitative-tab"           type="button" role="tab" aria-selected="false" data-scene-target="toys_1_demo">Toys</button>
+      <button class="qualitative-tab"           type="button" role="tab" aria-selected="false" data-scene-target="outdoor_1_demo">Outdoor</button>
+    </div>
+
+    <div class="viewer-grid viewer-grid--single">
+      <div class="viewer-card">
+        <div class="viewer-card-title">Hybrid scene: 3D Gaussian Splat background + textured object meshes</div>
+        <div class="viewer-container" id="scene-splat-viewer" data-viewer-type="hybrid" data-src="">
+          <div class="viewer-loading">Loading viewer…</div>
+        </div>
+        <div class="viewer-hint">Drag and scroll to rotate and zoom.</div>
+      </div>
+    </div>
+
+    <p class="viewer-note">
+      <strong>Note:</strong> 3D viewers are not supported on mobile. Please visit on desktop for the interactive experience.
+    </p>
+  </div>
+</section>
+
+<!-- ========================= PIPELINE VIDEO ========================= -->
+<section class="section" id="walkthrough">
+  <div class="container wide">
+    <h2 class="section-title">SimFoundry Pipeline</h2>
+    <div class="video-embed">
+      <img
+        class="pipeline-video"
+        src="static/images/Simfoundry_sys_fig_1.png"
+        alt="SimFoundry pipeline: Physical Scene Extraction, Sim Scene Generation, and Cousin Augmentation"
+      />
+    </div>
+  </div>
+</section>
+
+<!-- ========================= REAL TO SIM EVAL ========================= -->
+<section class="section" id="real2sim-eval">
+  <div class="container">
+    <h2 class="section-title">Real to Sim Eval</h2>
+    <p class="section-lead">
+      Side-by-side comparison of policy execution in real world versus SimFoundry.
+    </p>
+
+    <div class="qualitative-results" data-real2sim-results>
+      <div class="qualitative-tabs" role="tablist" aria-label="Real to Sim evaluation tasks">
+        <button class="qualitative-tab is-active" type="button" role="tab" aria-selected="true" data-real2sim-target="clear-table">Clear Table</button>
+        <button class="qualitative-tab" type="button" role="tab" aria-selected="false" data-real2sim-target="marker-in-cup">Marker in Cup</button>
+        <button class="qualitative-tab" type="button" role="tab" aria-selected="false" data-real2sim-target="store-marker">Store Marker</button>
+        <button class="qualitative-tab" type="button" role="tab" aria-selected="false" data-real2sim-target="serve-fruits">Serve Fruits</button>
+        <button class="qualitative-tab" type="button" role="tab" aria-selected="false" data-real2sim-target="stack-dishware">Stack Dishware</button>
+      </div>
+
+      <div class="qualitative-group is-active" data-real2sim-group="clear-table">
+        <p class="real2sim-policy">Policy: DreamZero</p>
+        <div class="qualitative-pair qualitative-pair--dual">
+          <figure class="qualitative-panel">
+            <div class="qualitative-media">
+              <video muted loop controls playsinline preload="none">
+                <source data-src="videos/real2sim/Clear_Table_real.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption>Real World<br><span class="success-rate">Success Rate: 16%</span></figcaption>
+          </figure>
+
+          <figure class="qualitative-panel">
+            <div class="qualitative-media">
+              <video muted loop controls playsinline preload="none">
+                <source data-src="videos/real2sim/Clear_Table_sim.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption>SimFoundry<br><span class="success-rate">Success Rate: 28%</span></figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="qualitative-group" data-real2sim-group="marker-in-cup" hidden>
+        <p class="real2sim-policy">Policy: Gr00t N1.7</p>
+        <div class="qualitative-pair qualitative-pair--dual">
+          <figure class="qualitative-panel">
+            <div class="qualitative-media">
+              <video muted loop controls playsinline preload="none">
+                <source data-src="videos/real2sim/Marker_in_Cup_real.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption>Real World<br><span class="success-rate">Success Rate: 88%</span></figcaption>
+          </figure>
+
+          <figure class="qualitative-panel">
+            <div class="qualitative-media">
+              <video muted loop controls playsinline preload="none">
+                <source data-src="videos/real2sim/Marker_in_Cup_sim.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption>SimFoundry<br><span class="success-rate">Success Rate: 88%</span></figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="qualitative-group" data-real2sim-group="store-marker" hidden>
+        <p class="real2sim-policy">Policy: π<sub>0.5</sub></p>
+        <div class="qualitative-pair qualitative-pair--dual">
+          <figure class="qualitative-panel">
+            <div class="qualitative-media">
+              <video muted loop controls playsinline preload="none">
+                <source data-src="videos/real2sim/Store_Marker_real.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption>Real World<br><span class="success-rate">Success Rate: 60%</span></figcaption>
+          </figure>
+
+          <figure class="qualitative-panel">
+            <div class="qualitative-media">
+              <video muted loop controls playsinline preload="none">
+                <source data-src="videos/real2sim/Store_Marker_sim.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption>SimFoundry<br><span class="success-rate">Success Rate: 20%</span></figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="qualitative-group" data-real2sim-group="serve-fruits" hidden>
+        <p class="real2sim-policy">Policy: π<sub>0.5</sub></p>
+        <div class="qualitative-pair qualitative-pair--dual">
+          <figure class="qualitative-panel">
+            <div class="qualitative-media">
+              <video muted loop controls playsinline preload="none">
+                <source data-src="videos/real2sim/Serve_Fruits_real.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption>Real World<br><span class="success-rate">Success Rate: 72%</span></figcaption>
+          </figure>
+
+          <figure class="qualitative-panel">
+            <div class="qualitative-media">
+              <video muted loop controls playsinline preload="none">
+                <source data-src="videos/real2sim/Serve_Fruits_sim.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption>SimFoundry<br><span class="success-rate">Success Rate: 80%</span></figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="qualitative-group" data-real2sim-group="stack-dishware" hidden>
+        <p class="real2sim-policy">Policy: π<sub>0.5</sub></p>
+        <div class="qualitative-pair qualitative-pair--dual">
+          <figure class="qualitative-panel">
+            <div class="qualitative-media">
+              <video muted loop controls playsinline preload="none">
+                <source data-src="videos/real2sim/Stack_Dishware_real.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption>Real World<br><span class="success-rate">Success Rate: 100%</span></figcaption>
+          </figure>
+
+          <figure class="qualitative-panel">
+            <div class="qualitative-media">
+              <video muted loop controls playsinline preload="none">
+                <source data-src="videos/real2sim/Stack_Dishware_sim.mp4?v=2" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption>SimFoundry<br><span class="success-rate">Success Rate: 64%</span></figcaption>
+          </figure>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Interactive Scatter Plot -->
+    <div class="real2sim-chart-wrapper">
+      <h3 class="chart-title">Sim vs. Real Success Rates</h3>
+      <p class="chart-subtitle">SimFoundry predictions closely track real-world performance </p>
+      <p class="chart-hint">(hover over the points to see additional metrics)</p>
+      
+      <div class="chart-controls">
+        <button class="chart-toggle is-active" data-method="both">Both</button>
+        <button class="chart-toggle" data-method="simfoundry">SimFoundry</button>
+        <button class="chart-toggle" data-method="polaris">Polaris</button>
+      </div>
+
+      <div class="chart-container" id="real2sim-scatter">
+        <svg id="scatter-svg" viewBox="0 0 600 500" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="chart-tooltip" id="scatter-tooltip"></div>
+      </div>
+
+      <div class="chart-legends">
+        <div class="legend-group">
+          <div class="legend-title">SimFoundry</div>
+          <div class="legend-items" id="legend-simfoundry"></div>
+        </div>
+        <div class="legend-group">
+          <div class="legend-title">Polaris</div>
+          <div class="legend-items" id="legend-polaris"></div>
+        </div>
+        <div class="legend-group">
+          <div class="legend-title">Tasks</div>
+          <div class="legend-items" id="legend-tasks"></div>
+        </div>
+      </div>
+
+      <!-- Metrics Comparison Bar Charts -->
+      <div class="metrics-comparison">
+        <h3 class="metrics-title">Evaluation Metrics Comparison</h3>
+        <p class="metrics-subtitle">Higher Pearson r and lower MMRV indicate better sim-to-real correlation</p>
+        
+        <div class="metrics-bars">
+          <div class="metric-chart">
+            <div class="metric-label">Average Pearson r <span class="metric-arrow metric-arrow--up">↑</span></div>
+            <div class="metric-bar-group">
+              <div class="metric-bar-row">
+                <span class="metric-bar-name">SimFoundry</span>
+                <div class="metric-bar-track">
+                  <div class="metric-bar metric-bar--sf" id="bar-r-sf"></div>
+                </div>
+                <span class="metric-bar-value" id="val-r-sf"></span>
+              </div>
+              <div class="metric-bar-row">
+                <span class="metric-bar-name">Polaris</span>
+                <div class="metric-bar-track">
+                  <div class="metric-bar metric-bar--pol" id="bar-r-pol"></div>
+                </div>
+                <span class="metric-bar-value" id="val-r-pol"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="metric-chart">
+            <div class="metric-label">Average MMRV <span class="metric-arrow metric-arrow--down">↓</span></div>
+            <div class="metric-bar-group">
+              <div class="metric-bar-row">
+                <span class="metric-bar-name">SimFoundry</span>
+                <div class="metric-bar-track">
+                  <div class="metric-bar metric-bar--sf" id="bar-mmrv-sf"></div>
+                </div>
+                <span class="metric-bar-value" id="val-mmrv-sf"></span>
+              </div>
+              <div class="metric-bar-row">
+                <span class="metric-bar-name">Polaris</span>
+                <div class="metric-bar-track">
+                  <div class="metric-bar metric-bar--pol" id="bar-mmrv-pol"></div>
+                </div>
+                <span class="metric-bar-value" id="val-mmrv-pol"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+<!-- ========================= SIM-TO-REAL POLICY TRAINING ========================= -->
+<section class="section" id="policy-training">
+  <div class="container">
+    <h2 class="section-title">Sim-to-Real Policy Training</h2>
+    <h3 class="subsection-title">Policies Trained on SimFoundry Data Transfer <span class="accent-red">Zero-Shot</span> to Real-World</h3>
+
+    <div class="policy-row">
+      <figure class="policy-col">
+        <div class="policy-col-header">Simulation Eval</div>
+        <div class="policy-media">
+          <video loop muted playsinline preload="none" data-lazy-autoplay>
+            <source data-src="videos/stack_dishware_sim_edited.mp4?v=2" type="video/mp4" />
+          </video>
+        </div>
+        <div class="policy-success">Success rate: <strong>100%</strong></div>
+      </figure>
+
+      <figure class="policy-col">
+        <div class="policy-col-header">Real World Eval</div>
+        <div class="policy-media">
+          <video loop muted playsinline preload="none" data-lazy-autoplay>
+            <source data-src="videos/stack_dishware_real_edited.mp4" type="video/mp4" />
+          </video>
+        </div>
+        <div class="policy-success">Success rate: <strong>96%</strong></div>
+      </figure>
+
+      <figure class="policy-col">
+        <div class="policy-col-header">Real World Eval (Unseen Objects)</div>
+        <div class="policy-media">
+          <video loop muted playsinline preload="none" data-lazy-autoplay>
+            <source data-src="videos/Dishware_cousin_eval_real.mp4" type="video/mp4" />
+          </video>
+        </div>
+        <div class="policy-success policy-success--highlight">Success rate: <strong>100%</strong></div>
+      </figure>
+    </div>
+
+    <h3 class="subsection-title">SimFoundry Digital Cousins Enable Policy Generalization to <span class="accent-red">Novel Objects</span></h3>
+    <div class="cousin-row">
+      <figure class="cousin-fig">
+        <img src="static/images/wooden_drawer_cousins.png?v=3" alt="Digital twin and cousins of the wooden drawer organizer" />
+      </figure>
+      <div class="policy-media">
+        <video loop muted playsinline preload="none" data-lazy-autoplay>
+          <source data-src="videos/PAM_cousin_eval_real.mp4" type="video/mp4" />
+        </video>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= TASK COUSINS ========================= -->
+<section class="section" id="task-cousins">
+  <div class="container">
+    <h2 class="section-title">SimFoundry generates meaningful <span class="accent-red">Task Cousins</span> that facilitate policy generalization</h2>
+    <div class="stat-block">
+      <p class="stat-lead">SimFoundry data boosts real-world VLA performance</p>
+      <div class="stat-cards" data-chart-grow>
+        <div class="stat-card">
+          <div class="stat-card-title">Across <span class="accent-red">13</span> tasks</div>
+          <div class="stat-compare">
+            <span class="stat-from">28%</span>
+            <span class="stat-arrow" aria-hidden="true">&rarr;</span>
+            <span class="stat-to" data-countup>46%</span>
+          </div>
+          <div class="stat-bars">
+            <div class="stat-bar-row">
+              <span class="stat-bar-label">w/o SimFoundry</span>
+              <div class="stat-bar-track"><div class="stat-bar stat-bar--base" style="--v:28"></div></div>
+            </div>
+            <div class="stat-bar-row">
+              <span class="stat-bar-label">w/ SimFoundry</span>
+              <div class="stat-bar-track"><div class="stat-bar stat-bar--boost" style="--v:46"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-title">On <span class="accent-red">7</span> held-out tasks <span class="stat-card-note">(unseen even in sim)</span></div>
+          <div class="stat-compare">
+            <span class="stat-from">0%</span>
+            <span class="stat-arrow" aria-hidden="true">&rarr;</span>
+            <span class="stat-to" data-countup>29%</span>
+          </div>
+          <div class="stat-bars">
+            <div class="stat-bar-row">
+              <span class="stat-bar-label">w/o SimFoundry</span>
+              <div class="stat-bar-track"><div class="stat-bar stat-bar--base" style="--v:0"></div></div>
+            </div>
+            <div class="stat-bar-row">
+              <span class="stat-bar-label">w/ SimFoundry</span>
+              <div class="stat-bar-track"><div class="stat-bar stat-bar--boost" style="--v:29"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="video-duo">
+      <figure class="duo-col">
+        <div class="policy-media">
+          <video loop muted playsinline preload="none" data-lazy-autoplay>
+            <source data-src="videos/task_cousins_overview.mp4" type="video/mp4" />
+          </video>
+        </div>
+        <figcaption class="duo-caption">Sim Eval</figcaption>
+      </figure>
+      <figure class="duo-col">
+        <div class="policy-media">
+          <video loop muted playsinline preload="none" data-lazy-autoplay>
+            <source data-src="videos/task_cousin_real.mp4" type="video/mp4" />
+          </video>
+        </div>
+        <figcaption class="duo-caption">Real Eval</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= CO-TRAINING ========================= -->
+<section class="section" id="co-training">
+  <div class="container">
+    <h2 class="section-title">Co-Training SimFoundry Sim Data and Small Amounts of Real Data Produces Even Better Policies</h2>
+
+    <figure class="barchart" data-chart-grow>
+      <div class="barchart-legend">
+        <span class="legend-item"><span class="legend-swatch swatch-sim"></span>Sim-only</span>
+        <span class="legend-item"><span class="legend-swatch swatch-real"></span>Real-only</span>
+        <span class="legend-item"><span class="legend-swatch swatch-cotrain"></span>Co-train</span>
+      </div>
+
+      <div class="barchart-body">
+        <div class="barchart-ylabel">Success rate (%)</div>
+        <div class="barchart-yaxis">
+          <span>100</span><span>80</span><span>60</span><span>40</span><span>20</span><span>0</span>
+        </div>
+        <div class="barchart-col3">
+          <div class="barchart-plot">
+            <div class="barchart-gridlines">
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="barchart-cols">
+              <div class="bar-group">
+                <div class="bar-cluster">
+                  <div class="bar bar-sim" style="--v:88"><span class="bar-val">88</span></div>
+                  <div class="bar bar-real" style="--v:100"><span class="bar-val">100</span></div>
+                  <div class="bar bar-cotrain" style="--v:100"><span class="bar-val">100</span></div>
+                </div>
+              </div>
+              <div class="bar-group">
+                <div class="bar-cluster">
+                  <div class="bar bar-sim" style="--v:24"><span class="bar-val">24</span></div>
+                  <div class="bar bar-real" style="--v:60"><span class="bar-val">60</span></div>
+                  <div class="bar bar-cotrain" style="--v:92"><span class="bar-val">92</span></div>
+                </div>
+              </div>
+              <div class="bar-group">
+                <div class="bar-cluster">
+                  <div class="bar bar-sim" style="--v:20"><span class="bar-val">20</span></div>
+                  <div class="bar bar-real" style="--v:56"><span class="bar-val">56</span></div>
+                  <div class="bar bar-cotrain" style="--v:92"><span class="bar-val">92</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="barchart-xlabels">
+            <span>Stack Dishware</span><span>Store Marker</span><span>Put Away Trash</span>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- ========================= RECONSTRUCTED OBJECTS ========================= -->
+<section class="section" id="object-viewer">
+  <div class="container">
+    <h2 class="section-title">Reconstructed Objects</h2>
+    <p class="section-lead">
+      Click an object in the real scene to view its reconstructed, physics-ready mesh.
+    </p>
+
+    <div class="qualitative-tabs" id="io-scene-tabs" role="tablist" aria-label="Scene"></div>
+
+    <div class="viewer-grid viewer-grid--dual" id="interactive-objects">
+      <div class="viewer-card">
+        <div class="viewer-card-title">Real Scene <span class="io-hint-inline">— hover and click an object</span></div>
+        <div class="viewer-container viewer-container--image io-scene" id="io-scene">
+          <img id="io-scene-image" alt="Real scene" />
+          <canvas id="io-overlay" class="io-overlay"></canvas>
+          <div class="io-tooltip" id="io-tooltip" hidden></div>
+          <div class="viewer-loading" id="io-scene-loading">Loading scene…</div>
+        </div>
+      </div>
+      <div class="viewer-card">
+        <div class="viewer-card-title">Reconstructed Mesh <span class="io-selected-label" id="io-selected-label"></span></div>
+        <div class="viewer-container" id="io-mesh-viewer" data-viewer-type="mesh" data-src="">
+          <div class="viewer-loading">Click an object to load its mesh</div>
+        </div>
+        <div class="viewer-hint">Drag and scroll to rotate and zoom.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= SAM3D COMPARISON ========================= -->
+<section class="section" id="sam3d-comparison">
+  <div class="container">
+    <h2 class="section-title">Reconstructed Scene v.s. SAM3D output</h2>
+
+    <div class="content sam3d-summary">
+      <p>
+        SimFoundry recovers more accurate object meshes and poses than SAM3D,
+        especially on occluded, cluttered scenes. The pipeline
+        also generalizes across input modalities, supporting open-source
+        datasets and synthetically generated images out of the box.
+      </p>
+    </div>
+
+    <div class="qualitative-tabs" id="sam3d-scene-tabs" role="tablist" aria-label="Scene">
+      <button class="qualitative-tab is-active" type="button" role="tab" aria-selected="true"  data-sam3d-target="desk_1">Cluttered_Scene_1</button>
+      <button class="qualitative-tab"           type="button" role="tab" aria-selected="false" data-sam3d-target="bathroom_1">Cluttered_Scene_2</button>
+      <button class="qualitative-tab"           type="button" role="tab" aria-selected="false" data-sam3d-target="home_coffee_4">Cluttered_Scene_3</button>
+      <button class="qualitative-tab"           type="button" role="tab" aria-selected="false" data-sam3d-target="Gemini_1">AI_Image</button>
+      <button class="qualitative-tab"           type="button" role="tab" aria-selected="false" data-sam3d-target="OCID_2">Open_Source (OCID)</button>
+    </div>
+
+    <div class="viewer-grid viewer-grid--triple">
+      <div class="viewer-card">
+        <div class="viewer-card-title">Input Image</div>
+        <div class="viewer-container viewer-container--image">
+          <img id="sam3d-input-image" src="" alt="Input image" />
+          <div class="viewer-loading">Image not configured</div>
+        </div>
+      </div>
+      <div class="viewer-card">
+        <div class="viewer-card-title">SimFoundry Output</div>
+        <div class="viewer-container" id="simfoundry-glb-viewer" data-viewer-type="mesh" data-src="">
+          <div class="viewer-loading">Loading viewer…</div>
+        </div>
+        <div class="viewer-hint">Drag and scroll to rotate and zoom.</div>
+      </div>
+      <div class="viewer-card">
+        <div class="viewer-card-title">SAM3D Output</div>
+        <div class="viewer-container" id="sam3d-glb-viewer" data-viewer-type="mesh" data-src="">
+          <div class="viewer-loading">Loading viewer…</div>
+        </div>
+        <div class="viewer-hint">Drag and scroll to rotate and zoom.</div>
+      </div>
+    </div>
+
+    <div class="metric-charts" data-chart-grow>
+      <div class="metric-panels">
+        <div class="metric-panel">
+          <div class="metric-panel-title">Easy Scene</div>
+          <div class="metric-plot">
+            <div class="metric-cluster">
+              <div class="mbar mbar-sam" style="--v:43.0"><span>0.0081</span></div>
+              <div class="mbar mbar-zs" style="--v:22.3"><span>0.0042</span></div>
+              <div class="mbar mbar-tuned" style="--v:13.8"><span>0.0026</span></div>
+            </div>
+            <div class="metric-cluster">
+              <div class="mbar mbar-sam" style="--v:85.0"><span>0.0160</span></div>
+              <div class="mbar mbar-zs" style="--v:31.9"><span>0.0060</span></div>
+              <div class="mbar mbar-tuned" style="--v:21.8"><span>0.0041</span></div>
+            </div>
+          </div>
+          <div class="metric-xrow"><span>Chamfer Distance (m) &darr;</span><span>Position Error (m) &darr;</span></div>
+        </div>
+
+        <div class="metric-panel">
+          <div class="metric-panel-title">Medium Scene</div>
+          <div class="metric-plot">
+            <div class="metric-cluster">
+              <div class="mbar mbar-sam" style="--v:41.1"><span>0.0087</span></div>
+              <div class="mbar mbar-zs" style="--v:22.2"><span>0.0047</span></div>
+              <div class="mbar mbar-tuned" style="--v:15.6"><span>0.0033</span></div>
+            </div>
+            <div class="metric-cluster">
+              <div class="mbar mbar-sam" style="--v:85.0"><span>0.0180</span></div>
+              <div class="mbar mbar-zs" style="--v:35.9"><span>0.0076</span></div>
+              <div class="mbar mbar-tuned" style="--v:26.9"><span>0.0057</span></div>
+            </div>
+          </div>
+          <div class="metric-xrow"><span>Chamfer Distance (m) &darr;</span><span>Position Error (m) &darr;</span></div>
+        </div>
+
+        <div class="metric-panel">
+          <div class="metric-panel-title">Hard Scene</div>
+          <div class="metric-plot">
+            <div class="metric-cluster">
+              <div class="mbar mbar-sam" style="--v:34.0"><span>0.0088</span></div>
+              <div class="mbar mbar-zs" style="--v:35.2"><span>0.0091</span></div>
+              <div class="mbar mbar-tuned" style="--v:15.1"><span>0.0039</span></div>
+            </div>
+            <div class="metric-cluster">
+              <div class="mbar mbar-sam" style="--v:85.0"><span>0.0220</span></div>
+              <div class="mbar mbar-zs" style="--v:69.5"><span>0.0180</span></div>
+              <div class="mbar mbar-tuned" style="--v:28.2"><span>0.0073</span></div>
+            </div>
+          </div>
+          <div class="metric-xrow"><span>Chamfer Distance (m) &darr;</span><span>Position Error (m) &darr;</span></div>
+        </div>
+      </div>
+
+      <div class="metric-legend">
+        <span class="legend-item"><span class="legend-swatch swatch-sam"></span>SAM3D Zero-Shot</span>
+        <span class="legend-item"><span class="legend-swatch swatch-zs"></span>SimFoundry Zero-Shot</span>
+        <span class="legend-item"><span class="legend-swatch swatch-tuned"></span>SimFoundry Tuned</span>
+      </div>
+    </div>
+
+    <p class="viewer-note">
+      <strong>Note:</strong> 3D viewers are not supported on mobile. Please visit on desktop for the interactive experience.
+    </p>
+  </div>
+</section>
+
+<!-- ========================= BIBTEX ========================= -->
+<section class="section" id="bibtex">
+  <div class="container narrow">
+    <h2 class="section-title">BibTeX</h2>
+    <pre class="bibtex-block"><code>@inproceedings{yourkey2026,
+  title     = {Project Title Goes Here},
+  author    = {Last, First and Last, First and Last, First},
+  booktitle = {Proceedings of the Venue},
+  year      = {2026}
+}</code></pre>
+  </div>
+</section>
+
+<!-- ========================= FOOTER ========================= -->
+<footer class="site-footer">
+  <div class="container narrow">
+    <p>
+      Anonymous website for double-blind review.
+    </p>
+  </div>
+</footer>
+
+<script type="module" src="static/js/viewers.js?v=10"></script>
+<script src="static/js/scatter-chart.js"></script>
+</body>
+</html>
