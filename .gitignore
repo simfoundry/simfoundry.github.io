@@ -26,3 +26,4 @@ assets/videos/pipeline_vid.mov
 
 # native gltfpack binary used by tools/optimize/compress_glbs.sh
 tools/optimize/bin/
+.deface-done/
